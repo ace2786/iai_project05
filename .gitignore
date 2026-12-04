@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# 数据与缓存（MNIST 下载后体积较大，不入库）
+scikit_learn_data/
+data/
+*.zip
+*.pkl
+*.joblib
+
+# 环境变量与密钥，绝对不能提交
+.env
+*.key
+
+# IDE / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 截图目录保留，但临时截图不入库
+screenshots/tmp_*
