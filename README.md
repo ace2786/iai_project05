@@ -157,7 +157,7 @@ python optimal_knn_webapp_pinecone.py
 
 ## 七、运行结果
 
-截图见 `screenshots/` 目录（原始日志同时保留为 `.txt`，可直接复现）：
+截图见 `screenshots/` 目录（**每张都是「代码 + 运行效果」的合成图**，原始日志同时保留为 `.txt`，可直接复现）：
 
 | 文件 | 内容 | 实测结果 |
 | :--- | :--- | :--- |
