@@ -25,3 +25,7 @@ Thumbs.db
 
 # 截图目录保留，但临时截图不入库
 screenshots/tmp_*
+
+# 本地提交助手，不入公开仓库
+提交清单.md
+screenshots/tmp_render.py

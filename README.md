@@ -170,15 +170,7 @@ python optimal_knn_webapp_pinecone.py
 
 ---
 
-## 八、参考
-
-- 课程页面：2627s2 IAI 项目 05: 使用 Pinecone 和 Faiss 实现 KNN
-- Pinecone 官方文档：https://docs.pinecone.io/
-- MNIST 数据集：http://yann.lecun.com/exdb/mnist/
-
----
-
-## 九、第二部分：使用 Faiss 构建 KNN 算法识别猫狗
+## 八、第二部分：使用 Faiss 构建 KNN 算法识别猫狗
 
 第二部分代码在 `part2_faiss/` 目录，是在课程提供的脚手架
 （`https://gitee.com/mynameisi/faiss_dog_cat_question.git`）基础上补全的。
@@ -215,3 +207,38 @@ python train.py -m gpu -f vgg  -l faiss
 换成 VGG16 深层特征后精度从 0.594 跃升到 0.984 —— 特征决定了模型的上限。
 
 六道简答题的完整答案见 `答题_第二部分_简答题.md`。
+
+---
+
+## 九、仓库结构
+
+```
+iai_project05/
+├── README.md                          # 本文件（项目总览 + 个人信息）
+├── requirements.txt                   # 第一部分依赖
+├── mnist_loader.py                    # MNIST 读取工具（本地 idx 缓存，秒级加载）
+├── pc_utils.py                        # Pinecone SDK 版本兼容层
+│
+├── pinecone_example.py                # 1.1 服务连通性验证示例
+├── pinecone_train.py                  # 1.2 建索引 + 测试 k=11 准确率
+├── optimal_knn_webapp_pinecone.py     # 1.3 手写数字识别 Web APP（云端推理）
+│
+├── part2_faiss/                       # 第二部分（基于课程脚手架补全）
+│   ├── FaissKNeighbors.py             # 补全 fit() / score()
+│   ├── util.py                        # 补全 get_size() / createXY()
+│   ├── train.py                       # k 搜索范围扩展为 1~299
+│   └── readme.md                      # 第二部分说明（含个人信息）
+│
+├── 答题_第二部分_简答题.md              # 第二部分六道简答题完整答案
+└── screenshots/                       # 真实运行截图与原始日志
+```
+
+---
+
+## 十、参考
+
+- 课程页面：2627s2 IAI 项目 05: 使用 Pinecone 和 Faiss 实现 KNN
+- 课程脚手架：https://gitee.com/mynameisi/faiss_dog_cat_question.git
+- Pinecone 官方文档：https://docs.pinecone.io/
+- FAISS 官方文档：https://faiss.ai/
+- MNIST 数据集：http://yann.lecun.com/exdb/mnist/
