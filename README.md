@@ -165,3 +165,43 @@ python optimal_knn_webapp_pinecone.py
 - 课程页面：2627s2 IAI 项目 05: 使用 Pinecone 和 Faiss 实现 KNN
 - Pinecone 官方文档：https://docs.pinecone.io/
 - MNIST 数据集：http://yann.lecun.com/exdb/mnist/
+
+---
+
+## 九、第二部分：使用 Faiss 构建 KNN 算法识别猫狗
+
+第二部分代码在 `part2_faiss/` 目录，是在课程提供的脚手架
+（`https://gitee.com/mynameisi/faiss_dog_cat_question.git`）基础上补全的。
+
+### 文件说明
+
+| 文件 | 说明 |
+| :--- | :--- |
+| `part2_faiss/FaissKNeighbors.py` | 补全 `fit()` 与 `score()` |
+| `part2_faiss/util.py` | 补全 `get_size()` 与 `createXY()` 的 5 处 |
+| `part2_faiss/train.py` | `k_values` 扩展为 `range(1, 300)` |
+| `part2_faiss/readme.md` | 第二部分说明文档（含个人信息） |
+
+### 运行方式
+
+```bash
+cd part2_faiss
+python train.py -m cpu -f flat -l sklearn
+python train.py -m cpu -f flat -l faiss
+python train.py -m gpu -f flat -l faiss
+python train.py -m gpu -f vgg  -l faiss
+```
+
+### 四组实验对照
+
+| 编号 | 命令 | 特征 | 库 | 特征维度 | 找 k 耗时 | 最佳 k | 准确率 |
+| :--: | :--- | :--- | :--- | :--: | :--: | :--: | :--: |
+| 1 | `-m cpu -f flat -l sklearn` | FLAT | sklearn | 1024 | 02:04 | 173 | 0.5944 |
+| 2 | `-m cpu -f flat -l faiss` | FLAT | faiss | 1024 | 01:36 | 173 | 0.59456 |
+| 3 | `-m gpu -f flat -l faiss` | FLAT | faiss | 1024 | 01:05 | 173 | 0.5944 |
+| 4 | `-m gpu -f vgg -l faiss` | VGG16 | faiss | 512 | 00:40 | 19 | 0.984 |
+
+**核心结论**：1/2/3 三组精度完全等价，差异只在速度（换库、换硬件只影响快慢，不影响精度）；
+换成 VGG16 深层特征后精度从 0.594 跃升到 0.984 —— 特征决定了模型的上限。
+
+六道简答题的完整答案见 `答题_第二部分_简答题.md`。
