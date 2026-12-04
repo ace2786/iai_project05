@@ -1,0 +1,6 @@
+2026-12-04 18:00:04 - INFO - 正在连接 Pinecone ...
+2026-12-04 18:00:04 - INFO - 已连接到索引 'mnist-index'，模型已就绪。
+2026-12-04 18:00:04 - INFO - Describing index 'mnist-index'
+2026-12-04 18:00:05 - INFO - Index client created for host https://mnist-index-p9pkaju.svc.aped-4627-b74a.pinecone.io
+2026-12-04 18:00:05 - INFO - Querying index with top_k=11
+2026-12-04 18:00:08 - INFO - 首次推理耗时 3829 ms（首次推理要建立云端连接，所以偏慢，属正常现象）

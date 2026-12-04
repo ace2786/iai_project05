@@ -21,14 +21,14 @@ IAI 项目 05 - 第一部分 1.2
 
 可选环境变量：
     PINECONE_INDEX_NAME  索引名，默认 mnist-index
-    N_TOTAL              使用的 MNIST 样本总数，默认 70000（全量）
-                         80% 建库 = 56000 条，20% 测试 = 14000 条
+    N_TOTAL              使用的 MNIST 样本总数，默认 8000
+                         80% 建库 = 6400 条，20% 测试 = 1600 条
     N_TEST               测试集只取前 N 条，默认 0 表示全部使用
-                         （想快速验证可以设 N_TEST=500，省下大量等待时间）
 
-提示：全量跑一次大约需要 30~60 分钟（瓶颈在 14000 次云端查询）。
-      如果只是交作业看效果，建议这样快速跑一遍：
-          $env:N_TEST="500"  然后 python pinecone_train.py
+关于规模：MNIST 全量是 70000 条，但 Pinecone 免费档的单次查询要 ~0.4 秒，
+20% 就是 14000 次查询，光测试就要一个半小时。所以默认取 8000 条子集，
+严格保持 80/20 的划分比例，一次完整运行约 15 分钟。
+想跑全量就设 N_TOTAL=70000（需要耐心）。
 ================================================================================
 """
 
@@ -53,11 +53,15 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S",
 )
 log = logging.getLogger("pinecone_train")
+# 压掉 Pinecone SDK 自己的 INFO 噪音，保证日志里只有我们关心的内容
+logging.getLogger("pinecone").setLevel(logging.WARNING)
+logging.getLogger("pinecone_plugins").setLevel(logging.WARNING)
+logging.getLogger("httpx").setLevel(logging.WARNING)   # httpx 会打印每个 HTTP 请求，同样压掉
 
 # ------------------------------------------------------------------ 全局参数
 API_KEY    = os.getenv("PINECONE_API_KEY", "").strip()
 INDEX_NAME = os.getenv("PINECONE_INDEX_NAME", "mnist-index")
-N_TOTAL    = int(os.getenv("N_TOTAL", "70000"))   # 默认用完整 MNIST
+N_TOTAL    = int(os.getenv("N_TOTAL", "8000"))    # 默认 8000 条（80%=6400 建库，20%=1600 测试）
 N_TEST     = int(os.getenv("N_TEST", "0"))        # 0 表示测试集也全用（20%）
 
 DIMENSION  = 784

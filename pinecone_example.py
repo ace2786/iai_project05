@@ -38,6 +38,11 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S",
 )
 log = logging.getLogger("pinecone_example")
+# Pinecone SDK 自己也会刷 INFO 日志（Upserting / Querying ...），会淹没我们自己的输出，
+# 这里把它的级别压到 WARNING，只保留真正需要注意的信息
+logging.getLogger("pinecone").setLevel(logging.WARNING)
+logging.getLogger("pinecone_plugins").setLevel(logging.WARNING)
+logging.getLogger("httpx").setLevel(logging.WARNING)   # httpx 会打印每个 HTTP 请求，同样压掉
 
 # ------------------------------------------------------------------ 全局参数
 API_KEY    = os.getenv("PINECONE_API_KEY", "").strip()
@@ -141,18 +146,18 @@ def main() -> None:
         include_metadata=True,
     )
 
-    print("-" * 52)
+    print("-" * 52, flush=True)
     labels = []
     for m in res["matches"]:
         label = m["metadata"]["label"]
         labels.append(label)
         # metric=euclidean 时，score 就是"平方欧氏距离"，越小越相似
-        print(f"id: {m['id']}, distance: {m['score']:.1f}, label: {label}")
+        print(f"id: {m['id']}, distance: {m['score']:.1f}, label: {label}", flush=True)
 
     # ------------------------------------------------ 3) 多数投票
     predicted = Counter(labels).most_common(1)[0][0]
-    print(f"Predicted digit: {predicted}")
-    print("-" * 52)
+    print(f"Predicted digit: {predicted}", flush=True)
+    print("-" * 52, flush=True)
 
     log.info("查询样本的真实标签为 %s，预测结果为 %s。", float(query_y), predicted)
     if predicted == float(query_y):

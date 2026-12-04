@@ -67,19 +67,49 @@ def get_index():
 
 
 # ================================================================== 图像预处理
-def to_gray_array(sketch):
-    """把 Gradio 画板返回的对象统一转成 uint8 灰度数组。"""
-    if sketch is None:
+def to_gray_array(sketch, _depth=0):
+    """
+    把 Gradio 画板返回的对象统一转成 uint8 灰度数组。
+
+    gradio 不同版本的 Sketchpad 返回值差别很大：
+        旧版：直接返回 numpy 数组
+        新版：返回 {"background":..., "layers":[...], "composite":{...}} 这样的嵌套字典，
+              composite 里面还可能是另一层字典。
+    所以这里做**递归解包**，一层层往下找真正的像素数组。
+    """
+    if sketch is None or _depth > 6:
         return None
-    # gr.Sketchpad 在部分版本里返回 {"composite": ..., "layers": [...], "background": ...}
+
     if isinstance(sketch, dict):
+        # 优先取 composite（含所有图层叠加后的结果），其次是 image / background
         for key in ("composite", "image", "background"):
             if sketch.get(key) is not None:
-                sketch = sketch[key]
-                break
+                got = to_gray_array(sketch[key], _depth + 1)
+                if got is not None:
+                    return got
+        # 兜底：按顺序试其它字段（例如 layers 列表）
+        for v in sketch.values():
+            got = to_gray_array(v, _depth + 1)
+            if got is not None:
+                return got
+        return None
+
+    if isinstance(sketch, (list, tuple)):
+        for v in sketch:
+            got = to_gray_array(v, _depth + 1)
+            if got is not None:
+                return got
+        return None
+
     if isinstance(sketch, Image.Image):
         sketch = np.array(sketch.convert("L"))
-    arr = np.asarray(sketch)
+
+    try:
+        arr = np.asarray(sketch)
+    except Exception:
+        return None
+    if arr.dtype == object or arr.ndim == 0 or arr.size == 0:
+        return None
     if arr.ndim == 3:
         arr = arr[..., :3].mean(axis=2)
     return arr.astype(np.uint8)
